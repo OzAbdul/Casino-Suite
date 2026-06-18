@@ -1,0 +1,210 @@
+#include<iostream>
+//#include<vector>//added just in case i need to use it
+#include<string>
+#include<cstdlib>
+#include<ctime>
+#include<stdlib.h>//For colors
+using namespace std;
+//Slot Machine
+class SlotMachine {
+private:
+    double balance;
+    double bet;
+    int reels[3];
+    string symbols[4];
+    string spinHistory[5];
+    int historyIndex;
+public:
+    SlotMachine() {
+        balance = 0;
+        symbols[0] = "Strawberry";
+        symbols[1] = "Blue Berry";
+        symbols[2] = "Orange";
+        symbols[3] = "Apple";
+        srand(static_cast<unsigned int>(time(NULL)));
+        historyIndex = 0;
+        for (int a = 0; a < 5; a++) {
+            spinHistory[a] = "---";
+        }
+    }
+    void deposit() {
+        double amount;
+        cout << "Deposit amount: $";
+        cin >> amount;
+        if (amount > 0) {
+            balance += amount;
+            cout << "New balance: $" << balance << "\n";
+        }
+        else {
+            cout << "Amount shouldnt be < 0 ";
+        }
+    }
+    bool setBet() {
+        cout << "Balance: $" << balance << ",Enter bet: $";
+        cin >> bet;
+        if (bet <= 0) {
+            cout << "\nBet must be positive";
+            return false;
+        }
+        if (bet > balance) {
+            cout << "\nYo You high or something cause thats higher than Your Balance (0_0)";
+            return false;
+        }return true;
+    }void showOdds() {
+        cout << "\n---ODDS OF WINNING---\n";
+        cout << "Two identical symbols: 1x bet (payout)\n";
+        cout << "Probability of any win: 25%(1 in for spins)";
+
+    }void spin() {
+        for (int x = 0; x < 3; x++) {
+            reels[x] = rand() % 4;
+        }
+    }void displayReels() {
+        cout << "\n+-----+---------+-----\n";
+        cout << "| " << symbols[reels[0]] << " | " << symbols[reels[1]] << " | " << symbols[reels[2]] << ") \n";
+        cout << "+-------+------------+-----\n";
+        cout << "(random values: " << reels[0] << " " << reels[1] << " " << reels[2] << ")\n";
+
+    }
+    void addToHistory(const string& result) {
+        spinHistory[historyIndex] = result;
+        historyIndex = (historyIndex + 1) % 5;
+    }void showHistory() {
+        cout << "\n----LAST 5 SPINS ----\n";
+        for (int x = 0; x < 5; x++) {
+            cout << " " << spinHistory[x] << "\n";
+        }
+        cout << "--------------------------------\n";
+    }void checkAndPay() {
+        balance -= bet;
+        double winAmount = 0;
+        string resultline;
+        if (reels[0] == reels[1] && reels[1] == reels[2]
+            ) {
+            double mult;
+            if (reels[0] == 0)mult = 2;
+            else if (reels[0] == 1)mult = 3;
+            else if (reels[0] == 2)mult = 4;
+            else mult = 5;
+            winAmount = bet * mult;
+            balance += winAmount;
+            resultline = "JACKPOT!!!HURRRRRRRAAAAAAAAY!!!! THREE " + symbols[reels[0]] + "s! won" + to_string(winAmount);
+            cout << "\n*** " << resultline << " ***\n";
+
+        }
+        else if (reels[0] == reels[1] || reels[1] == reels[2] || reels[0] == reels[2]) {
+            winAmount = bet * 1.5;
+            balance += winAmount;
+            resultline = "Two Matching Symbols. ALMOST had the luck. You win back $" + to_string(winAmount);
+            cout << "\n" << resultline << "\n";
+
+        }
+        else {
+            resultline = "No matching Symbols :( you lost$)" + to_string(bet);
+            cout << "\n" << resultline << "\n";
+        }
+        cout << "New Balance : $" << balance << "\n";
+        addToHistory(resultline);
+    }
+    bool hasMoney() {
+        return balance > 0;
+    }void showBalance() {
+        cout << "\nCurrent balance : $" << balance;
+    }
+    double getBalance() {
+        return balance;
+    }void run() {
+        char again;
+        cout << "===============================================================================================================================\n";
+        cout << "\t\t\t\t\t\t\t\t SLOT MACHINE\n";
+        cout << "===============================================================================================================================\n";
+        cout << "Symbols : Strawberry, BlueBerry, Orange, Apple\n";
+        cout << "Wins: Two identical = Bet x 1.5\n" << "\t Three Identical = get 2X to 5x your bet\n" << "\t\t Trust game is fair AND random but  NOT rigged\n";
+        deposit();
+
+        do {
+            cout << "\n--- MENU ---\n";
+            cout << "1. Play\n";
+            cout << "2. Deposit\n";
+            cout << "3. Show balance\n";
+            cout << "4. Show odds\n";
+            cout << "5. Show spin history\n";
+            cout << "6. Exit to main menu\n";
+            cout << "Choice: ";
+            int choice;
+            cin >> choice;
+            if (choice == 1) {
+                if (!hasMoney()) {
+                    cout << "You gonna play without the Money DAWG like get something first dumbass -_-\n";
+                    continue;
+                }showOdds();
+                if (!setBet())continue;
+                spin();
+                displayReels();
+                checkAndPay();
+
+                if (!hasMoney()) {
+                    cout << "\n You Brokie Deposit Money before coming or something\n";
+                    char c;
+                    cout << "Deposit ? (y/n): ";
+                    cin >> c;
+                    if (c == 'y' || c == 'Y')
+                        deposit();        // FIXED: was "if (c == 'y' || c == 'Y');" — semicolon made this a no-op, deposit() never called
+                    else break;
+                }
+            }
+            else if (choice == 2) {
+                deposit();
+            }
+            else if (choice == 3) {
+                showBalance();
+            }
+            else if (choice == 4) {
+                showOdds();
+            }
+            else if (choice == 5) {
+                showHistory();
+            }
+            else if (choice == 6) {
+                cout << "Returning to MAIN MENUE O_O";
+                break;
+            }
+            else {
+                cout << "\nYO choose one of the options only -_- Why selecting something rando";
+            }
+
+        } while (true);
+    }
+};
+
+
+// ==================== MAIN MENU ====================
+
+int main() {
+    system("color 0A");
+    srand(static_cast<unsigned int>(time(NULL)));
+
+    int choice;
+    do {
+        cout << "\n=================================\n";
+        cout << "   CASINO GAMES\n";
+        cout << "=================================\n";
+        cout << "1. Play Slot machine YIPPPEE\n";
+        cout << "2. Exit\n";
+        cout << "Select from the menu ";
+        cin >> choice;
+
+        if (choice == 1) {
+            SlotMachine slot;
+            slot.run();
+        }
+        else if (choice == 2) {
+            cout << "Thanks for visiting the casino!\n";
+        }
+        else {
+            cout << "Invalid choice. Please enter 1 or 2\n";
+        }
+    } while (choice != 2);
+
+    return 0;
+}
